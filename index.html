@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pulse | Lab vote</title>
+<style>body{font:18px/1.5 system-ui;max-width:610px;margin:12vh auto;background:#102533;color:#fff;padding:5%}small{color:#87e5cc;letter-spacing:.2em}h1{font-size:clamp(28px,6vw,52px);line-height:1.1}button{display:flex;justify-content:space-between;width:100%;margin:14px 0;padding:20px;background:linear-gradient(90deg,#207865 var(--fill,0%),#263e50 0);color:inherit;border:1px solid #668491;font:inherit;border-radius:12px;cursor:pointer}button:hover{border-color:#87e5cc}</style>
+<small>PULSE / COMMUNITY LAB</small><h1>Which workshop should we run next?</h1><p>Choose a topic to add a vote. Repeat votes are allowed.</p>
+<button>Docker</button><button>Linux</button><button>Monitoring</button><p id="status" aria-live="polite"></p>
+<script>
+const controls=[...document.querySelectorAll('button')],statusEl=document.querySelector('#status')
+async function update(topic){
+ controls.forEach(b=>b.disabled=true)
+ try{
+ let r=await fetch('/api/vote',topic?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic})}:{})
+ if(!r.ok)throw Error()
+ let data=await r.json(),total=Object.values(data).reduce((a,b)=>a+b,0)
+ for(let b of controls){let n=data[b.dataset.topic]||0;b.textContent=b.dataset.topic+' · '+n;b.style.setProperty('--fill',100*n/(total||1)+'%')}
+ statusEl.textContent=total+' votes recorded'
+ }catch{statusEl.textContent='Cannot reach vote storage. Refresh before voting again.'}
+ finally{controls.forEach(b=>b.disabled=false)}}
+for(let b of controls){b.dataset.topic=b.textContent;b.onclick=()=>update(b.dataset.topic)}update()
+</script>

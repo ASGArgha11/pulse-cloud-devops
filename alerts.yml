@@ -1,0 +1,12 @@
+groups:
+  - name: pulse
+    rules:
+      - alert: PulseUnavailable
+        expr: up{job="pulse"} == 0 or pulse_ready == 0
+        for: 1m
+        labels: {severity: page}
+        annotations: {summary: "Inspect web logs and Redis health"}
+      - alert: SlowVotes
+        expr: histogram_quantile(0.95, sum by (le) (rate(pulse_seconds_bucket[5m]))) > 0.25
+        for: 10m
+        labels: {severity: page}

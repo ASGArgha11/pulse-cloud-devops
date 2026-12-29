@@ -1,0 +1,49 @@
+name: Pulse CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt fakeredis==2.42.1 ruff
+      - run: ruff check --select F,E9 . && python -m unittest -v
+      - name: Build and check persistence
+        run: |
+          set -eo pipefail
+          docker compose --progress plain build web 2>&1 | tee build.log
+          docker image inspect pulse:local --format '{{.Size}}' | tee size.txt
+          test "$(cat size.txt)" -lt 150000000
+          docker compose up -d --wait web
+          docker compose exec -T web sh -c 'test "$(id -u)" != 0'
+          curl -fsS -H 'Content-Type: application/json' -d '{"topic":"Linux"}' http://localhost:8000/api/vote
+          docker compose down
+          docker compose up -d --wait web
+          curl -fsS http://localhost:8000/api/vote | python -c 'import sys,json;assert json.load(sys.stdin)["Linux"]==1'
+          docker compose down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-evidence
+          path: |
+            build.log
+            size.txt
+      - name: Publish immutable revision
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker tag pulse:local "$image"
+          docker push "$image"

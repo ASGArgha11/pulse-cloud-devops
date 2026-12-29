@@ -1,0 +1,10 @@
+test_count (test_app.VoteTests.test_count) ... ok
+test_health (test_app.VoteTests.test_health) ... ok
+test_invalid (test_app.VoteTests.test_invalid) ... ok
+test_metrics (test_app.VoteTests.test_metrics) ... ok
+test_outage (test_app.VoteTests.test_outage) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.043s
+
+OK
