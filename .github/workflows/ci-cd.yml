@@ -30,6 +30,7 @@ jobs:
           docker compose down
           docker compose up -d --wait web
           curl -fsS http://localhost:8000/api/vote | python -c 'import sys,json;assert json.load(sys.stdin)["Linux"]==1'
+          bash sandbox.sh
           docker compose down
       - uses: actions/upload-artifact@v4
         if: always()
