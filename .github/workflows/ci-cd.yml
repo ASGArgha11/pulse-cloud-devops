@@ -39,6 +39,12 @@ jobs:
           path: |
             build.log
             size.txt
+      - name: Check single-service preview
+        run: |
+          docker build -f Dockerfile.render -t pulse:preview .
+          docker run -d --name preview -p 127.0.0.1:8200:8000 pulse:preview
+          curl --retry 5 --retry-connrefused -fsS http://localhost:8200/health || { docker logs preview; exit 1; }
+          docker stop preview
       - name: Publish immutable revision
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:

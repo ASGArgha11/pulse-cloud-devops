@@ -45,3 +45,6 @@ The CI runner executes sandbox.sh against the running application. A temporary s
 
 ### Free cloud demo
 The optional render.yaml template defines one Docker web service and one private Key Value store. Both use the free plan. It injects REDIS_URL through a service reference and points the platform health check at /health. The hosted demo can sleep and its votes can disappear on database restart. Compose uses a persistent volume instead. No personal information is requested by the poll. The regional demo uses Singapore. Verify the public endpoint after deployment and check the service events for health failures. Prometheus and Grafana remain in the separate Compose stack.
+
+### Single-service preview
+Dockerfile.render runs Redis on loopback with a 32 MB memory limit and serves the Flask app on port 8000. This public sandbox has ephemeral votes. No external credentials or database ports are needed. Route health checks to /health. Use the regular Dockerfile and Compose for durable development and the monitoring stack. Do not rely on the preview for long-term storage.
