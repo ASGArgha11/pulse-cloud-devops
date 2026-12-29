@@ -1,0 +1,22 @@
+services:
+  - type: keyvalue
+    name: pulse-votes-asg11
+    region: singapore
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+  - type: web
+    name: pulse-cloud-asg11
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: pulse-votes-asg11
+          property: connectionString
+      - key: PORT
+        value: "8000"

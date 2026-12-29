@@ -42,3 +42,6 @@ Use an existing approved sandbox or a separately budgeted EC2 host with Docker E
 
 ### Sandbox checks
 The CI runner executes sandbox.sh against the running application. A temporary self-signed certificate is trusted only for the test request. The checks exercise TLS termination, redirect, cache header, readiness and denial of public metrics. SSH and UFW instructions describe a target VM and do not claim a provisioned host. See [Actions](https://github.com/ASGArgha11/pulse-cloud-devops/actions) for execution evidence.
+
+### Free cloud demo
+The optional render.yaml template defines one Docker web service and one private Key Value store. Both use the free plan. It injects REDIS_URL through a service reference and points the platform health check at /health. The hosted demo can sleep and its votes can disappear on database restart. Compose uses a persistent volume instead. No personal information is requested by the poll. The regional demo uses Singapore. Verify the public endpoint after deployment and check the service events for health failures. Prometheus and Grafana remain in the separate Compose stack.
