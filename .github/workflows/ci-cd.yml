@@ -43,7 +43,7 @@ jobs:
         run: |
           docker build -f Dockerfile.render -t pulse:preview .
           docker run -d --name preview -p 127.0.0.1:8200:8000 pulse:preview
-          curl --retry 5 --retry-connrefused -fsS http://localhost:8200/health || { docker logs preview; exit 1; }
+          curl --retry 6 --retry-delay 2 --retry-all-errors -fsS http://localhost:8200/health || { docker logs preview; exit 1; }
           docker stop preview
       - name: Publish immutable revision
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
